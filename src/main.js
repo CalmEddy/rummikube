@@ -1,4 +1,5 @@
 import './style.css';
+import './turn-timer.js';
 import {cloud,listBooks,openBook,persistBook} from './cloud.js';
 import {uid,total,statistics,calculateRound} from './model.js';
 const KEY='tile-tally-v1';

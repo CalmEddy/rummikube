@@ -79,3 +79,7 @@ Unit tests cover shared reads, revision conflicts, and network failures in addit
 Supabase sessions are saved in this browser's localStorage and refresh automatically. Returning users are restored without another email request; the last scorebook (or the only available scorebook) opens automatically. Use the same browser and app address on each visit. The app never sends sign-in emails automatically.
 
 Signing out removes this browser's session only, keeping other devices signed in. A new browser/device, cleared storage, private browsing, or a session revoked/expired by Supabase can require a new email link. Browser persistence cannot override the project's configured authentication lifetime. On shared devices, use **Sign out** when finished.
+
+## Turn timer
+
+A fixed turn timer stays available as you navigate the app. It defaults to 60 seconds; set **Seconds** to any whole number from 5 to 600. This duration is remembered on the current browser. **Start/Pause** controls the countdown, and **Next turn** resets to the selected duration and starts immediately. At zero, the timer displays **Time’s up!** and changes color. Countdown timing uses an absolute deadline so background timer throttling does not accumulate drift. It continues while entering scores, but a page reload starts a fresh paused timer. Timers are local to each device and do not change or sync game scores.
