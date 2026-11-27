@@ -1,0 +1,5 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {TurnAlarm} from '../src/alarm.js';
+test('alarm unlocks once, schedules three short beeps and can stop them',async()=>{let created=0,resumed=0;const nodes=[];const ctx={state:'suspended',currentTime:10,destination:{},async resume(){resumed++;this.state='running';},createOscillator(){const n={frequency:{},connect(){},disconnect(){},starts:[],stops:[],start(t){this.starts.push(t);},stop(t){this.stops.push(t);}};nodes.push(n);return n;},createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(){}},connect(){},disconnect(){}};}};const alarm=new TurnAlarm(()=>{created++;return ctx;});alarm.play();assert.equal(nodes.length,0);await alarm.unlock();await alarm.unlock();alarm.play();assert.equal(nodes.length,3);assert.equal(created,1);assert.equal(resumed,1);assert.deepEqual(nodes.map(n=>n.starts[0]),[10,10.32,10.64]);alarm.stop();assert.ok(nodes.every(n=>n.stops.length===2));});
+test('missing audio support does not break timer interaction',async()=>{const alarm=new TurnAlarm(()=>null);await alarm.unlock();assert.doesNotThrow(()=>alarm.play());});

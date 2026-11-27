@@ -83,3 +83,5 @@ Signing out removes this browser's session only, keeping other devices signed in
 ## Turn timer
 
 A fixed turn timer stays available as you navigate the app. It defaults to 60 seconds; set **Seconds** to any whole number from 5 to 600. This duration is remembered on the current browser. **Start/Pause** controls the countdown, and **Next turn** resets to the selected duration and starts immediately. At zero, the timer displays **Time’s up!** and changes color. Countdown timing uses an absolute deadline so background timer throttling does not accumulate drift. It continues while entering scores, but a page reload starts a fresh paused timer. Timers are local to each device and do not change or sync game scores.
+
+Use **Alarm on/off** in the timer to enable three short beeps at expiry. Sound defaults off and the preference is remembered on this device. Muting stops any playing alarm. Audio is enabled through a timer-button interaction to respect browser autoplay rules; device mute settings and background browser suspension can prevent sound.
