@@ -11,3 +11,15 @@ body{padding-bottom:135px}.turn-timer{position:fixed;bottom:16px;right:24px;z-in
 .sidebar nav{margin-top:30px}.page-title{padding:24px 0}.page-title h1{font-size:25px}.start-game-button{margin-bottom:26px}.summary-grid{margin-top:0}.sort-header{border:0;background:none;color:inherit;white-space:nowrap;padding:10px 5px;min-height:44px;font-weight:600;font-size:11px}.leaderboard td:last-child .danger-text{padding:8px;margin-left:8px}.leaderboard td:last-child .text-btn{padding:8px}.timer-track{height:9px;background:#e3e8dc;border-radius:8px;overflow:hidden;margin:0 0 12px}.timer-fill{height:100%;width:100%;background:green;transition:width .2s linear,background-color .2s linear}.timer-running{border-color:#479b52!important;box-shadow:0 0 12px #4aa65080!important;background:#e5f3e5!important}.timer-paused{border-color:#c45151!important;box-shadow:0 0 9px #dc55556b;animation:paused-glow 1.7s ease-in-out infinite}@keyframes paused-glow{50%{box-shadow:0 0 18px #dc5555b0}}@media(prefers-reduced-motion:reduce){.timer-paused{animation:none}.timer-fill{transition:none}}.lower-grid{align-items:start}.table-card .player-line:last-child{border-bottom:0;margin-bottom:0}.profile-card .danger-text{margin-left:12px}.profile-card .profile-stats{gap:12px}body{padding-bottom:210px}
 .qr-container{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;min-height:220px;margin:16px 0}.qr-container img{display:block;max-width:100%;height:auto}.share-status{font-size:12px;margin-top:10px;color:#5e7950}dialog>label:has(input[aria-label="Invitation link"]){display:block;font-size:12px;margin:16px 0}input[aria-label="Invitation link"]{margin-top:8px;font-size:11px}
 form>label.phone-create{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:400}.phone-create input{flex-shrink:0}
+
+dialog form > .round-layout-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;margin:14px 0}
+.round-layout-toggle input{margin:0}
+.round-entry-scroll{overflow-x:auto}
+.round-entry-scroll table{table-layout:fixed;white-space:normal}
+.round-entry-scroll th,.round-entry-scroll td{min-width:0;padding:8px 5px;overflow-wrap:anywhere}
+.round-entry-scroll th:first-child{width:44%;text-align:left}
+.round-entry-scroll tbody th{color:inherit;font-size:12px}
+.round-entry-scroll .avatar,.round-entry-scroll .tile-label,.round-entry-scroll [data-step]{display:none}
+.round-entry-scroll label{display:block;font-size:0}
+.round-entry-scroll input[type=number]{min-height:44px;padding:6px;text-align:center}
+.round-entry-scroll input:disabled{background:#edf1e8;color:#73806a}
