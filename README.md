@@ -107,3 +107,11 @@ Deleting a player archives their profile across accessible scorebooks: they disa
 The turn timer displays a shrinking progress bar above the player selector, changing from green to red. Its control glows green while running and pulses red while paused/ready; reduced-motion preferences disable the pulsing animation.
 
 Validation: unit and mobile browser tests cover aggregated statistics, profile propagation, history preservation, sorting, views and timer indicators with a mock Supabase backend. The migration must still be applied and verified against the live project.
+
+## QR sharing
+
+Open a game in a shared scorebook and tap **Share QR**. Display the code on your phone; other players scan it with their phone's camera and open the link. **Scorebooks & sharing → Share QR code** also shares the whole scorebook. A copyable invitation link is provided as a fallback. QR images are generated locally; invite credentials are not sent to an external QR service.
+
+Guests confirm joining and sign in if needed. The pending invitation is retained on the same browser for up to 24 hours so email-link authentication can return to the intended game. If the email opens in a different browser, open the invitation there again after signing in. Joining uses the existing `join_scorebook` function and RLS membership; no additional migration is required. If the linked game was removed, the guest lands on the scorebook's game list.
+
+The QR code grants membership to the **entire scorebook**, including permission to edit its sessions. Show it only to people you want to invite. It does not grant access to unrelated private scorebooks, bypass sign-in, or automatically add a player to a game's roster. Device-only games must be imported into a shared scorebook before sharing. Open pages refresh changes periodically as before; the turn timer remains device-local.
