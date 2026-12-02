@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizePhone,sendPhoneCode,verifyPhoneCode} from '../src/phone-auth.js';
+test('normalizes phone formatting and requires international country code',()=>{assert.equal(normalizePhone('+1 (317) 555-1234'),'+13175551234');assert.throws(()=>normalizePhone('3175551234'),/country code/);});
+test('SMS login defaults to existing accounts instead of silently creating duplicates',async()=>{let args;await sendPhoneCode({async signInWithOtp(a){args=a;return {}; }},'+13175551234');assert.deepEqual(args,{phone:'+13175551234',options:{channel:'sms',shouldCreateUser:false}});});
+test('phone linking updates current user and verifies phone_change',async()=>{let sent,verified;const auth={async updateUser(a){sent=a;return {};},async verifyOtp(a){verified=a;return {data:{user:{id:'same-user'}}};}};await sendPhoneCode(auth,'+13175551234',{link:true});await verifyPhoneCode(auth,'+13175551234','123456',true);assert.deepEqual(sent,{phone:'+13175551234'});assert.equal(verified.type,'phone_change');});
+test('SMS verification uses sms type and propagates errors',async()=>{let type;await verifyPhoneCode({async verifyOtp(a){type=a.type;return {data:{}};}},'+13175551234','123456');assert.equal(type,'sms');await assert.rejects(sendPhoneCode({async signInWithOtp(){return {error:new Error('SMS provider disabled')};}},'+13175551234'),/disabled/);});
