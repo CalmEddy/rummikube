@@ -1,4 +1,5 @@
 import './style.css';
+import {createSessionRecovery} from './session-recovery.js';
 import {setTurnPlayers,currentTurnPlayer} from './turn-timer.js';
 import {cloud,listBooks,openBook,persistBook} from './cloud.js';
 import {uid,total,statistics,calculateRound} from './model.js';
@@ -103,20 +104,44 @@ async function restoreSignedInUser(session){
 async function initializeCloud(){if(!cloud.client)return;
  // Schedule async work outside Supabase's auth callback to avoid its session lock.
  cloud.client.auth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'&&cloud.pending){cloud.session=null;cloud.error='Your session ended. Export unsaved changes before signing in again.';render();return;}
   if(event==='SIGNED_OUT'){cloud.session=null;cloud.book=null;cloud.books=[];cloud.pending=false;state=localState();selected=null;render();return;}
   if(event==='TOKEN_REFRESHED'){cloud.session=session;return;}
   if(event==='SIGNED_IN'&&session&&cloud.session?.user.id!==session.user.id){
-   setTimeout(()=>{if(!cloud.busy)runCloud(()=>restoreSignedInUser(session));},0);
+   setTimeout(()=>resumeCloud(),0);
   }
  });
  await runCloud(async()=>{
   const callback=new URLSearchParams(location.hash.slice(1));
   if(callback.has('error_description')||callback.has('error')){const message=callback.get('error_description')||callback.get('error');history.replaceState(null,'',location.pathname);throw Error('Sign-in link failed: '+message+'. Request a new link.');}
-  const {data,error}=await cloud.client.auth.getSession();if(error)throw error;
-  await restoreSignedInUser(data.session);
+  const session=await recoverSession();
+  await restoreSignedInUser(session);
  });
 }
+const recoverSession=cloud.client?createSessionRecovery(cloud.client.auth):null;
+let resuming=false,resumeRetry=null,resumeAttempts=0;
+function queueResume(){clearTimeout(resumeRetry);resumeRetry=setTimeout(resumeCloud,Math.min(30000,1000*2**Math.min(resumeAttempts++,5)));}
+async function resumeCloud(){
+ if(!recoverSession||document.visibilityState!=='visible')return;
+ if(resuming)return;
+ // Never rerender an open score editor or interrupt a save.
+ if(cloud.busy||document.querySelector('dialog[open]')){queueResume();return;}
+ resuming=true;cloud.busy=true;clearTimeout(resumeRetry);
+ app.querySelector('main').inert=true;app.querySelector('.sidebar').inert=true;
+ try{
+  const session=await recoverSession();
+  if(!session){if(cloud.session){cloud.session=null;cloud.error='Your saved session has ended. Sign in again to reconnect.';render();}return;}
+  if(cloud.pending){cloud.session=session;return;}
+  await restoreSignedInUser(session);
+  cloud.error='';resumeAttempts=0;render();
+ }catch(e){cloud.error='Could not reconnect yet. Your scores are unchanged; retrying automatically. '+e.message;render();queueResume();}
+ finally{resuming=false;cloud.busy=false;render();}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resumeCloud();});
+window.addEventListener('focus',resumeCloud);
+window.addEventListener('pageshow',resumeCloud);
+window.addEventListener('online',()=>{resumeAttempts=0;resumeCloud();});
 // Refresh idle views only: never discard edits in an open dialog or pending save.
-setInterval(()=>{if(cloud.book&&!cloud.busy&&!cloud.pending&&!document.querySelector('dialog[open]')&&document.visibilityState==='visible'){runCloud(async()=>{state=await openBook(cloud.book.id);});}},30000);
+setInterval(()=>{if(cloud.book&&!cloud.busy&&!cloud.pending&&!document.querySelector('dialog[open]')&&document.visibilityState==='visible'){resumeCloud();}},30000);
 render();
-initializeCloud();
+initializeCloud().then(()=>{if(cloud.error)queueResume();});

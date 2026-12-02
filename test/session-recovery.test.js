@@ -1,0 +1,7 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createSessionRecovery} from '../src/session-recovery.js';
+test('returning after days refreshes an expired token without emailing',async()=>{let refreshes=0;const fresh={expires_at:999999};const recover=createSessionRecovery({async getSession(){return {data:{session:{expires_at:1}}};},async refreshSession(){refreshes++;return {data:{session:fresh}};}},()=>100000);assert.equal(await recover(),fresh);assert.equal(refreshes,1);});
+test('focus and online events share one recovery request',async()=>{let reads=0;const recover=createSessionRecovery({async getSession(){reads++;return {data:{session:null}};}});await Promise.all([recover(),recover(),recover()]);assert.equal(reads,1);});
+test('temporary refresh failure can retry without deleting the saved session',async()=>{let attempts=0;const recover=createSessionRecovery({async getSession(){return {data:{session:{expires_at:1}}};},async refreshSession(){if(++attempts===1)return {error:new Error('offline')};return {data:{session:{expires_at:99999}}};}},()=>100000);await assert.rejects(recover(),/offline/);assert.equal((await recover()).expires_at,99999);});
+test('valid sessions need no refresh',async()=>{const s={expires_at:99999};const recover=createSessionRecovery({async getSession(){return {data:{session:s}};}},()=>100000);assert.equal(await recover(),s);});
