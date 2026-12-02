@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {playerDirectory,combinedHistory,profileUpdates} from '../src/player-directory.js';
+import {statistics,roundsWon} from '../src/model.js';
+const game=(id,scores)=>({id,players:['a','b'],status:'finished',rounds:[{scores}]});
+const books=()=>[{id:'one',revision:2,updated_at:'2026-01-01',data:{players:[{id:'a',name:'Alex'},{id:'b',name:'Sam'}],games:[game('g1',{a:30,b:-30})]}},{id:'two',revision:4,updated_at:'2026-02-01',data:{players:[{id:'a',name:'Alexander'},{id:'b',name:'Sam'}],games:[game('g2',{a:-10,b:10})]}}];
+test('directory uses stable IDs and newest profile across scorebooks',()=>{assert.equal(playerDirectory(books()).length,2);assert.equal(playerDirectory(books())[0].name,'Alexander');});
+test('player scores and round wins aggregate across books without counting current book twice',()=>{const b=books();const all=combinedHistory(b,'one',b[0].data);assert.equal(statistics(all,'a').points,20);assert.equal(statistics(all,'a').played,2);assert.equal(roundsWon(all,'a'),1);});
+test('profile deletion/rename propagates without changing scores or revisions',()=>{const b=books();const current={...b[0].data,players:[{id:'a',name:'Al',deleted:true},{id:'b',name:'Sam'}]};const updates=profileUpdates(b,b[0],current);assert.equal(updates.length,2);assert.equal(updates[1].data.players[0].deleted,true);assert.equal(updates[1].data.games[0].rounds[0].scores.a,-10);assert.equal(updates[1].revision,4);});
+test('same game imported into two books is counted once',()=>{const b=books();b[1].data.games=b[0].data.games;assert.equal(combinedHistory(b,'one',b[0].data).games.length,1);});
+test('explicit round winner counts even when all scores are zero',()=>{const g=game('g',{a:0,b:0});g.rounds[0].scoring={winner:'b'};assert.equal(roundsWon({games:[g]},'b'),1);assert.equal(roundsWon({games:[g]},'a'),0);});
+test('unrelated game updates do not make a stale player name newest',()=>{const b=books();b[0].updated_at='2026-12-01';b[0].data.players[0].profileUpdatedAt='2026-01-01';b[1].data.players[0].profileUpdatedAt='2026-02-01';assert.equal(playerDirectory(b)[0].name,'Alexander');});

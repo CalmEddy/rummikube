@@ -49,7 +49,7 @@ Scores remain local to each browser. Export a backup from the old address before
 
 ## Shared storage with Supabase
 
-The app supports **private shared scorebooks**. Each scorebook contains its own players, sessions, and calculated statistics. Sign in with the same email on multiple devices, or let other signed-in accounts join using a private invite code. Members can read and edit the entire scorebook. Device-only mode remains available; signing out restores the device's original data, not another account's shared data.
+The app supports **private shared scorebooks**. Scorebooks contain sessions and participant history; the shared directory and lifetime statistics span accessible scorebooks (see below). Sign in with the same email on multiple devices, or let other signed-in accounts join using a private invite code. Members can read and edit the entire scorebook. Device-only mode remains available; signing out restores the device's original data, not another account's shared data.
 
 ### One-time project setup
 
@@ -93,3 +93,17 @@ Open a game to select its **Current player** in the turn timer. **Next turn** ad
 Use **Players & turn order** on the scorecard to add an existing/new player, rename profiles, or rearrange the order with arrows. Keep 2–6 players checked as playing. Unchecking a player removes them from future turns and rounds, while retaining their previous scores and marking their table column as left. Recheck them to rejoin. New players have zero points in prior rounds. Historical rounds retain their original participants when edited. Shared scorebooks save these roster and order changes for all members; the timer countdown and currently selected player remain local to each device.
 
 When a suspended mobile tab returns, session recovery runs on visibility, focus, page restoration, and network reconnection. Expired access tokens use the saved refresh session; temporary failures retry with backoff up to 30 seconds between attempts, without sending email or signing the user out. Recovery waits for open editors and ongoing saves, and keeps unsaved score changes. Revoked sessions, configured Supabase session limits, and cleared browser storage still require authentication.
+
+## Shared player directory and streamlined views
+
+Players are available across every scorebook the signed-in user can access. The app loads those accessible documents, combines player profiles by stable ID, and derives lifetime statistics from completed games across them. It does not expose scorebooks belonging to other users. Existing same-name profiles with different IDs remain separate; names are never used to merge score histories automatically. Identical game IDs imported into multiple books count once.
+
+**Apply `supabase/migrations/202612020001_player_directory.sql` once in the SQL Editor.** It adds a security-invoker function for atomic multi-scorebook profile edits under the existing row-level security policies. Without this function, cross-scorebook rename/delete attempts report an error without partial changes. No tables or histories are dropped. The function uses revision checks for every affected scorebook.
+
+The Players tab supports table and card views. Table column headers toggle ascending/descending sorting, including name, games, games won, rounds won, win rate, points, average and best game. Rounds won counts calculated round winners; legacy manual rounds count a shared positive highest score. Only completed games contribute to lifetime statistics. The overview standings show the top three active profiles by lifetime points.
+
+Deleting a player archives their profile across accessible scorebooks: they disappear from player lists, standings, and new-game selection while historical sessions and scores remain intact. Existing games retain their participant identities. Renaming changes the shared profile, preserving its ID. Scorebooks inaccessible to the current account are never modified or included in its totals.
+
+The turn timer displays a shrinking progress bar above the player selector, changing from green to red. Its control glows green while running and pulses red while paused/ready; reduced-motion preferences disable the pulsing animation.
+
+Validation: unit and mobile browser tests cover aggregated statistics, profile propagation, history preservation, sorting, views and timer indicators with a mock Supabase backend. The migration must still be applied and verified against the live project.

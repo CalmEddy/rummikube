@@ -1,5 +1,6 @@
 export const uid = () => crypto.randomUUID();
 export const total = (game, id) => game.rounds.reduce((sum, r) => sum + (Number(r.scores[id]) || 0), 0);
+export function roundsWon(state,id){return state.games.filter(g=>g.status==='finished').reduce((sum,g)=>sum+g.rounds.filter(r=>{const participants=r.participants||g.players;if(!participants.includes(id))return false;if(r.scoring?.winner)return r.scoring.winner===id;return r.scores[id]>0&&r.scores[id]===Math.max(...participants.map(p=>r.scores[p]||0));}).length,0);}
 export function statistics(state, id) {
  const games = state.games.filter(g => g.status === 'finished' && g.players.includes(id));
  const points = games.reduce((s,g) => s + total(g,id),0);
