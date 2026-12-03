@@ -1,7 +1,7 @@
 const topics = {
   overview: ['Welcome to Tile & Tally', 'Tap <strong>New game</strong>, name your session, and choose 2–6 players. Use <strong>+ Add</strong> if someone needs a seat. Play the tiles and let the app do the math.', 'Scores stay in this browser in device mode. Use <strong>Export backup</strong> for a copy or <strong>Sign in / sync</strong> to use a shared scorebook.'],
   sessions: ['Find your game', 'Open a session to see its scorecard. Use the filter to show games in progress or completed games. Ready for another match? Tap <strong>New game</strong>.'],
-  scorecard: ['Keep score and keep things moving', 'Tap <strong>Add round</strong> to score, or tap a round number to edit it. The highest session total wins, and tied leaders share the win. <strong>Finish session</strong> counts the game toward lifetime stats. Use <strong>Reopen session</strong> to play more rounds.', 'Use <strong>Players &amp; turn order</strong> to set the order. Pick the <strong>Current player</strong> and tap <strong>Start</strong> on the timer. <strong>Next turn</strong> advances the player and starts a fresh countdown.'],
+  scorecard: ['Keeping Score', 'Tap <strong>Add round</strong> to score, or tap a round number to edit it. The highest session total wins, and tied leaders share the win. <strong>Finish session</strong> counts the game toward lifetime stats. Use <strong>Reopen session</strong> to play more rounds.', 'Use <strong>Players &amp; turn order</strong> to set the order. Pick the <strong>Current player</strong> and tap <strong>Start</strong> on the timer. <strong>Next turn</strong> advances the player and starts a fresh countdown.'],
   players: ['Save a seat', 'Use <strong>Add player</strong> to create a reusable profile. Switch between <strong>Table</strong> and <strong>Cards</strong>, or tap a table heading to sort. Deleting a profile hides it from the player directory and keeps its past scores.'],
   stats: ['See who has bragging rights', 'Lifetime stats come from completed sessions. Tap a column heading to sort by wins, points, or another stat. Tap again to reverse the order.'],
   newGame: ['Set up your game', 'Give the session a name and check 2–6 players. Use <strong>+ Add</strong> for a new player, then tap <strong>Start game</strong>.'],
@@ -13,21 +13,34 @@ const topics = {
 };
 
 const scoring = {
-  normal: ['A player went out', 'Choose who emptied their rack. For each opponent, enter the sum of their numbered tiles and count jokers separately. Each joker adds 30 points to the rack. Opponents lose their rack values, and the winner gains the sum.', 'If Alex goes out, Bea has 12 in tiles, and Cam has 8 plus a joker, they score <strong>+50, −12, and −38</strong>.'],
-  blocked: ['Pool empty — no one can play', 'Enter everyone’s numbered tile totals and joker counts. Each joker adds 30 points. The lowest rack wins. Each opponent loses the difference between their rack and the lowest rack, and the winner gains the sum of those differences.', 'Rack values of 5, 12, and 20 score <strong>+22, −7, and −15</strong>. If the lowest racks tie, settle it with your house rules and use manual scoring.'],
-  manual: ['Manual scores / house rules', 'Enter each player’s final whole-number score, including any joker penalties your table uses. Enter positive numbers for gains, negative numbers for losses, and zero for no change. The app adds these scores to the session totals as entered.', 'If your table awards 10 points to the winner and zero to everyone else, enter <strong>10, 0, and 0</strong>.'],
+  normal: [
+    'A player went out',
+    'Pick who emptied their rack. For everyone else, add up the numbers on their tiles and enter jokers separately. Each joker is worth 30. Everyone else loses their rack points, and the player who went out gets them.',
+    'Alex goes out. Bea has 12 points left. Cam has 8 points and a joker. The app scores <strong>Alex +50, Bea −12, Cam −38</strong>.',
+  ],
+  blocked: [
+    'Pool empty — no one can play',
+    'Enter everyone’s tile values and joker counts. The lowest rack wins. Take that rack’s value off each other rack to find how much each player loses. The winner gets those points.',
+    'Racks worth 5, 12, and 20 score <strong>+22, −7, and −15</strong>. Tied for lowest? Use <strong>Manual scores / house rules</strong> and score it your table’s way.',
+  ],
+  manual: [
+    'Manual scores / house rules',
+    'Type each player’s final score, including any joker penalty your table uses. Use whole numbers: positive for points gained, negative for points lost, and zero for no change. The app adds them to the session totals as entered.',
+    '<strong>Counting tiles when someone goes out?</strong> Count 1 point per numbered tile and 30 per joker. If Alex goes out, Bea has 2 numbered tiles and a joker, and Cam has 5 numbered tiles, enter <strong>Alex +37, Bea −32, Cam −5</strong>.',
+    '<strong>Counting tiles when play is blocked?</strong> The lowest rack total wins. Each other player loses the difference from that total, and the winner gets those points. With rack totals of 1, 4, and 6 points, enter <strong>+8, −3, and −5</strong>.',
+    '<strong>Winner gets 10?</strong> If that’s your house rule, enter <strong>10, 0, and 0</strong>. Manual scores can add up to any total.',
+  ],
 };
 
-const scoringMethods = `<p>Pick either scoring method for your table.</p>
-  <p><strong>Count tiles.</strong> Each tile left on a rack counts as 1, including jokers. Choose <strong>Manual scores / house rules</strong> and enter the final signed scores. If Alex goes out and opponents have 3 and 5 tiles left, enter <strong>+8, −3, and −5</strong>. If play is blocked, each opponent loses the difference from the smallest count, and the player with the fewest tiles gains the sum.</p>
-  <p><strong>Add tile values.</strong> Add the numbers printed on the remaining tiles and enter jokers separately (30 points each). Choose <strong>A player went out</strong> or <strong>Pool empty — no one can play</strong> and the app calculates the scores.</p>`;
+const scoringMethods = `<p><strong>Count the tiles left?</strong> Count 1 point per numbered tile and 30 per joker. Use <strong>Manual scores / house rules</strong> to enter the round scores yourself.</p>
+  <p><strong>Add the tile values?</strong> Enter the numbered-tile totals and joker counts (30 points per joker). Pick the round ending and the app does the math. Those scores add up to zero. Edit the rack entries anytime to recalculate.</p>`;
 
 function scoringHelp(mode) {
   const modes = Object.keys(scoring);
   const orderedModes = mode ? [mode, ...modes.filter(key => key !== mode)] : modes;
   return orderedModes.map(key => {
-    const [title, rule, example] = scoring[key];
-    return `<details ${key === mode ? 'open' : ''}><summary>${title}</summary><p>${rule}</p><p>${example}</p></details>`;
+    const [title, ...paragraphs] = scoring[key];
+    return `<details ${key === mode ? 'open' : ''}><summary>${title}</summary>${paragraphs.map(paragraph => `<p>${paragraph}</p>`).join('')}</details>`;
   }).join('');
 }
 
