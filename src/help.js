@@ -1,7 +1,7 @@
 const topics = {
   overview: ['Welcome to Tile & Tally', 'Tap <strong>New game</strong>, name your session, and choose 2–6 players. Use <strong>+ Add</strong> if someone needs a seat. Play the tiles and let the app do the math.', 'Scores stay in this browser in device mode. Use <strong>Export backup</strong> for a copy or <strong>Sign in / sync</strong> to use a shared scorebook.'],
   sessions: ['Find your game', 'Open a session to see its scorecard. Use the filter to show games in progress or completed games. Ready for another match? Tap <strong>New game</strong>.'],
-  scorecard: ['Keep score and keep things moving', 'Tap <strong>Add round</strong> to score, or tap a round number to edit it. The highest session total wins, and tied leaders share the win. <strong>Finish session</strong> counts the game toward lifetime stats. Use <strong>Reopen session</strong> to play more rounds.', 'Use <strong>Players &amp; turn order</strong> to set the order. Pick the <strong>Current player</strong> and tap <strong>Start</strong> on the timer. <strong>Next turn</strong> advances the player and starts a fresh countdown.'],
+  scorecard: ['Keeping Score', 'Tap <strong>Add round</strong> to score, or tap a round number to edit it. The highest session total wins, and tied leaders share the win. <strong>Finish session</strong> counts the game toward lifetime stats. Use <strong>Reopen session</strong> to play more rounds.', 'Use <strong>Players &amp; turn order</strong> to set the order. Pick the <strong>Current player</strong> and tap <strong>Start</strong> on the timer. <strong>Next turn</strong> advances the player and starts a fresh countdown.'],
   players: ['Save a seat', 'Use <strong>Add player</strong> to create a reusable profile. Switch between <strong>Table</strong> and <strong>Cards</strong>, or tap a table heading to sort. Deleting a profile hides it from the player directory and keeps its past scores.'],
   stats: ['See who has bragging rights', 'Lifetime stats come from completed sessions. Tap a column heading to sort by wins, points, or another stat. Tap again to reverse the order.'],
   newGame: ['Set up your game', 'Give the session a name and check 2–6 players. Use <strong>+ Add</strong> for a new player, then tap <strong>Start game</strong>.'],
@@ -19,7 +19,7 @@ const scoring = {
 };
 
 const scoringMethods = `<p>Pick either scoring method for your table.</p>
-  <p><strong>Count tiles.</strong> Each tile left on a rack counts as 1, including jokers. Choose <strong>Manual scores / house rules</strong> and enter the final signed scores. If Alex goes out and opponents have 3 and 5 tiles left, enter <strong>+8, −3, and −5</strong>. If play is blocked, each opponent loses the difference from the smallest count, and the player with the fewest tiles gains the sum.</p>
+  <p><strong>Count tiles.</strong> Each tile left on a rack counts as 1, jokers add 30 points. Choose <strong>Manual scores / house rules</strong> and enter the final signed scores. If Alex goes out and opponents have 3 and 5 tiles left, enter <strong>+8, −3, and −5</strong>. If play is blocked, each opponent loses the difference from the smallest count, and the player with the fewest tiles gains the sum.</p>
   <p><strong>Add tile values.</strong> Add the numbers printed on the remaining tiles and enter jokers separately (30 points each). Choose <strong>A player went out</strong> or <strong>Pool empty — no one can play</strong> and the app calculates the scores.</p>`;
 
 function scoringHelp(mode) {
