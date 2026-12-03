@@ -18,6 +18,10 @@ const scoring = {
   manual: ['Manual scores / house rules', 'Enter each player’s final whole-number score, including any joker penalties your table uses. Enter positive numbers for gains, negative numbers for losses, and zero for no change. The app adds these scores to the session totals as entered.', 'If your table awards 10 points to the winner and zero to everyone else, enter <strong>10, 0, and 0</strong>.'],
 };
 
+const scoringMethods = `<p>Pick either scoring method for your table.</p>
+  <p><strong>Count tiles.</strong> Each tile left on a rack counts as 1, including jokers. Choose <strong>Manual scores / house rules</strong> and enter the final signed scores. If Alex goes out and opponents have 3 and 5 tiles left, enter <strong>+8, −3, and −5</strong>. If play is blocked, each opponent loses the difference from the smallest count, and the player with the fewest tiles gains the sum.</p>
+  <p><strong>Add tile values.</strong> Add the numbers printed on the remaining tiles and enter jokers separately (30 points each). Choose <strong>A player went out</strong> or <strong>Pool empty — no one can play</strong> and the app calculates the scores.</p>`;
+
 function scoringHelp(mode) {
   const modes = Object.keys(scoring);
   const orderedModes = mode ? [mode, ...modes.filter(key => key !== mode)] : modes;
@@ -31,8 +35,8 @@ export function showHelp(topic, mode) {
   const dialog = document.querySelector('#help-dialog');
   const [title, ...instructions] = topics[topic === 'round' ? 'scorecard' : topic];
   const content = topic === 'round'
-    ? scoringHelp(mode)
-    : instructions.map(instruction => `<p>${instruction}</p>`).join('') + (topic === 'scorecard' ? scoringHelp() : '');
+    ? scoringMethods + scoringHelp(mode)
+    : instructions.map(instruction => `<p>${instruction}</p>`).join('') + (topic === 'scorecard' ? scoringMethods + scoringHelp() : '');
 
   dialog.innerHTML = `<h2 id="help-title">${topic === 'round' ? 'Score a round' : title}</h2>
     ${content}
