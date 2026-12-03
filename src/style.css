@@ -23,3 +23,36 @@ dialog form > .round-layout-toggle{display:flex;align-items:center;gap:8px;curso
 .round-entry-scroll label{display:block;font-size:0}
 .round-entry-scroll input[type=number]{min-height:44px;padding:6px;text-align:center}
 .round-entry-scroll input:disabled{background:#edf1e8;color:#73806a}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.dialog-help {
+  margin-top: 16px;
+}
+#help-dialog p {
+  color: #405846;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 10px 0 16px;
+}
+#help-dialog details {
+  border-top: 1px solid #dce5d4;
+  margin: 0;
+  padding: 12px 0;
+}
+#help-dialog summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .page-actions button {
+    padding: 10px 12px;
+    font-size: 10px;
+    min-height: 40px;
+  }
+}
