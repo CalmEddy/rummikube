@@ -75,9 +75,23 @@ function manageGamePlayers(g){
  [...turnOrder(g),...g.players.filter(id=>!turnOrder(g).includes(id))].forEach(id=>row(id,name(id),!(g.inactivePlayers||[]).includes(id)));
  d.querySelector('#add-existing').onclick=()=>{const select=d.querySelector('#existing-player'),id=select.value;if(!id)return;if(![...list.children].some(el=>el.dataset.id===id))row(id,name(id),true);select.value='';};
  d.querySelector('#add-new-player').onclick=()=>{const input=d.querySelector('#new-game-player'),n=input.value.trim();if(!n)return;row(uid(),n,true);input.value='';};
- d.querySelector('form').onsubmit=e=>{e.preventDefault();const rows=[...list.children],active=rows.filter(el=>el.querySelector('[type=checkbox]').checked).map(el=>el.dataset.id),entries=rows.map(el=>({id:el.dataset.id,name:el.querySelector('.player-name-edit').value.trim()}));const error=d.querySelector('.form-error');if(active.length<2||active.length>6){error.textContent='Choose 2–6 active players.';return;}const names=state.players.filter(p=>!entries.some(x=>x.id===p.id)).map(p=>p.name.toLowerCase()).concat(entries.map(p=>p.name.toLowerCase()));if(entries.some(p=>!p.name)||new Set(names).size!==names.length){error.textContent='Use a unique, nonempty name for each player.';return;}
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();const rows=[...list.children],active=rows.filter(el=>el.querySelector('[type=checkbox]').checked).map(el=>el.dataset.id),entries=rows.map(el=>({id:el.dataset.id,name:el.querySelector('.player-name-edit').value.trim()}));const error=d.querySelector('.form-error');if(active.length<2||active.length>6){error.textContent='Choose 2–6 active players.';return;}
+ const profiles=new Map(state.players.map(p=>[p.id,p]));
+ const editedNames=new Map(entries.map(p=>[p.id,p.name]));
+ const otherPlayers=visiblePlayers().filter(p=>!editedNames.has(p.id));
+ const finalNames=[...otherPlayers,...entries];
+ const normalizeName=value=>value.trim().toLowerCase();
+ for(const entry of entries){
+  const original=profiles.get(entry.id);
+  if(original&&entry.name===original.name.trim())continue;
+  if(!entry.name){error.textContent='Enter a name for each new or renamed player.';return;}
+  if(finalNames.some(p=>p.id!==entry.id&&normalizeName(p.name)===normalizeName(entry.name))){
+   error.textContent=`“${entry.name}” is already in use. Choose a different name or add the existing player.`;
+   return;
+  }
+ }
  const oldPlayers=[...g.players];for(const r of g.rounds)r.participants ||= [...oldPlayers];
- for(const p of entries){const existing=state.players.find(x=>x.id===p.id);if(existing)existing.name=p.name;else state.players.push(p);if(!g.players.includes(p.id)){g.players.push(p.id);for(const r of g.rounds)r.scores[p.id]=0;}}
+ for(const p of entries){const existing=profiles.get(p.id);if(!existing)state.players.push(p);else if(p.name!==existing.name.trim())existing.name=p.name;if(!g.players.includes(p.id)){g.players.push(p.id);for(const r of g.rounds)r.scores[p.id]=0;}}
  g.turnOrder=active;g.inactivePlayers=g.players.filter(id=>!active.includes(id));d.close();save();};
 }
 function roundModal(g,r){
