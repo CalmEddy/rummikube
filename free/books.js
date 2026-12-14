@@ -66,7 +66,7 @@ function download(book) {
   setTimeout(()=>URL.revokeObjectURL(link.href), 3000);
 }
 
-export function manageBooks(modal, refresh) {
+export function manageBooks(modal, refresh, importGame) {
   const d = modal('books', [
     '<span class="eyebrow">ON THIS DEVICE</span><h2>Scorebooks</h2>',
     '<div class="book-tools"><label>Current scorebook<select id="library"></select></label>',
@@ -76,8 +76,8 @@ export function manageBooks(modal, refresh) {
     '<div class="book-actions"><button class="secondary" id="create">New book</button>',
     '<button class="secondary" id="export">Save backup</button></div>',
     '<details><summary>Copy backup text</summary><textarea readonly aria-label="Backup text"></textarea></details>',
-    '<hr><strong>Import scorebook</strong>',
-    '<span>Choose a Tile &amp; Tally backup or paste its contents. Each import creates a separate copy.</span>',
+    '<hr><strong>Import game or scorebook</strong>',
+    '<span>Choose a game file to add one session, or a backup to create a separate scorebook.</span>',
     '<input aria-label="Choose backup" type="file" accept=".json,application/json">',
     '<details id="paste"><summary>Paste JSON</summary><textarea aria-label="Paste JSON"></textarea>',
     '<button class="secondary" id="review">Review backup</button></details>',
@@ -143,6 +143,7 @@ export function manageBooks(modal, refresh) {
   function review(text,name) {
     try {
       const raw=JSON.parse(text);
+      if(raw.format)return importGame(raw);
       const {players,games}=validateScorebook(raw);
       preview({players,games},typeof raw.scorebookName==='string'?raw.scorebookName:name,true);
     } catch {

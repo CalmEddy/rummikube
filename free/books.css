@@ -12,3 +12,7 @@
 .book-tools input,.book-tools select{max-width:100%}
 #duplicate:empty,#send-status:empty{display:none}
 #duplicate,#send-status{padding:10px;border-radius:8px;background:#fff1ce;color:#513c16;overflow-wrap:anywhere}
+#game-code canvas{display:block;width:100%;max-width:480px;height:auto;margin:12px auto;image-rendering:pixelated}
+#game-name,#roster{overflow-wrap:anywhere}
+#confirm-game:disabled{opacity:.45;cursor:default}
+#cancel-game{margin-top:10px}

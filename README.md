@@ -137,3 +137,9 @@ This edition stores its library under `tile-tally-free-v1` in browser storage. O
 For the optional browser smoke test, serve the build with `python -m http.server 8421 --bind 127.0.0.1 --directory free/dist`. With Python Playwright installed, run `python free/check.py` in another terminal. Set CHROMIUM to a local Chromium executable if needed.
 
 In Free, **Scorebooks → Send scorebook** opens the device share menu for a JSON attachment when supported. Otherwise attach the downloaded backup manually. Canceling the share sheet does not download anything. Identical players and sessions trigger a warning before importing another independent copy.
+
+### Share a single game in Free
+
+Open a session and select **Share game**. Scan the QR with a phone camera and open the link, or use **Download game (JSON)**. To import a file, open **Scorebooks → Import game or scorebook**. Review the game, select the destination and tap **Import game**. A game ID can appear once per book. Player IDs retain local names, and new IDs create separate profiles even for matching names.
+
+The QR contains a compressed snapshot in the URL fragment, readable by anyone with the code. The receiving phone needs access to the published Free app. Links over 1,500 characters or games over 256 KiB before compression use file transfer. No live updates are exchanged.
