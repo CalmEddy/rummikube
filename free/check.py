@@ -23,6 +23,18 @@ with sync_playwright() as p:
  page.reload()
  assert 'Friday' in page.inner_text('main')
  click("[data-game=g]")
+ click('#share-game')
+ page.wait_for_selector('#game-code canvas[width]')
+ for width in [484,375,320,768]:
+  page.set_viewport_size({'width':width,'height':936})
+  size=page.eval_on_selector('#game-code canvas',"""c=>{
+    const modal=c.closest('dialog');
+    return [c.clientWidth,c.clientHeight,c.parentElement.clientWidth,modal.scrollWidth-modal.clientWidth];
+  }""")
+  print(width,size)
+  assert size[0]==size[1] and 0<size[0]<=size[2] and size[3]==0
+ click('#modal .close')
+ page.set_viewport_size({'width':375,'height':812})
  click("#add-round")
  page.select_option("[name=mode]","manual")
  page.fill("[name=tiles-a]","8")
