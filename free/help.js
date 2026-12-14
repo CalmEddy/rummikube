@@ -7,7 +7,7 @@ const topics = {
   newGame: ['Set up your game', 'Give the session a name and check 2–6 players. Use <strong>+ Add</strong> for a new player, then tap <strong>Start game</strong>.'],
   roster: ['Set the playing order', 'Use the arrows to move players up or down. Uncheck <strong>Playing</strong> when someone leaves early. Their past points stay on the scorecard. Keep 2–6 players checked and tap <strong>Save players &amp; order</strong>.'],
   rename: ['Rename the session', 'Enter a new session name and tap <strong>Save name</strong>.'],
-  books: ['Local scorebooks', 'Choose a JSON backup or paste its contents. Review the counts and name the new copy before importing. Existing books stay intact.', 'Export a copy of each book before clearing browser data or changing devices.'],
+  books: ['Local scorebooks', 'Choose a JSON backup or paste its contents. Review the counts and name the new copy before importing. Existing books stay intact.', 'Tap <strong>Send scorebook</strong> and choose a recipient in your device’s share menu. If JSON sharing is unavailable, attach the downloaded file to a message. Use <strong>Save backup</strong> for a copy of each book before clearing browser data or changing devices.'],
 };
 
 const scoring = {

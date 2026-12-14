@@ -135,3 +135,5 @@ Open **Scorebooks** to create or switch books, export the current book as JSON, 
 This edition stores its library under `tile-tally-free-v1` in browser storage. On first use it can read an existing device-only backup on the same origin. It leaves the original data intact. Export each book before clearing storage, moving the HTML file or changing browsers. Local file storage varies across browsers, so use a stable HTTPS address for regular play.
 
 For the optional browser smoke test, serve the build with `python -m http.server 8421 --bind 127.0.0.1 --directory free/dist`. With Python Playwright installed, run `python free/check.py` in another terminal. Set CHROMIUM to a local Chromium executable if needed.
+
+In Free, **Scorebooks → Send scorebook** opens the device share menu for a JSON attachment when supported. Otherwise attach the downloaded backup manually. Canceling the share sheet does not download anything. Identical players and sessions trigger a warning before importing another independent copy.

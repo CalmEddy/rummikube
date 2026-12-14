@@ -10,3 +10,5 @@
 .book-tools form[hidden]{display:none}
 .book-tools form{padding:14px;background:#eef3e8;border-radius:10px}
 .book-tools input,.book-tools select{max-width:100%}
+#duplicate:empty,#send-status:empty{display:none}
+#duplicate,#send-status{padding:10px;border-radius:8px;background:#fff1ce;color:#513c16;overflow-wrap:anywhere}

@@ -34,12 +34,28 @@ with sync_playwright() as p:
  saved=json.loads(dl.value.path().read_text())
  assert saved['games'][0]['rounds'][0]==data['games'][0]['rounds'][0]
  assert saved['games'][0]['rounds'][1]['scores']=={'a':8,'b':-8}
+ page.evaluate('''() => {
+   navigator.canShare=({files})=>files.length===1 && files[0].type==='application/json';
+   navigator.share=async({files})=>{window.sent=JSON.parse(await files[0].text())};
+ }''')
+ downloads=[]
+ page.on('download',lambda item:downloads.append(item))
+ click('#send')
+ page.wait_for_function('window.sent !== undefined')
+ assert page.evaluate('window.sent')==saved
+ page.evaluate("() => {navigator.share=async()=>{throw new DOMException('Canceled','AbortError')}}")
+ click('#send')
+ assert 'canceled' in page.inner_text('#send-status') and not downloads
+ page.evaluate('navigator.canShare=()=>false')
+ with page.expect_download() as fallback:click('#send')
+ assert json.loads(fallback.value.path().read_text())==saved
  click('#paste summary')
  page.fill('#paste textarea','{}')
  click('#review')
  assert 'Invalid' in page.inner_text('[role=alert]')
  page.fill('#paste textarea',json.dumps(saved))
  click('#review')
+ assert 'Home' in page.inner_text('#duplicate')
  click('#modal [type=submit]')
  click('#books')
  assert 'Home (2)' in page.inner_text('#library')

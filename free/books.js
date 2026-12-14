@@ -32,10 +32,36 @@ function backup(book) {
   return JSON.stringify({scorebookName: book.name, ...book.data}, null, 2);
 }
 
+function filename(book) {
+  return book.name.replace(/[^\p{L}\p{N}_-]+/gu,'-') + '.json';
+}
+
+async function send(book) {
+  try {
+    const file = new File([backup(book)], filename(book), {type:'application/json'});
+    const payload = {files:[file]};
+    if (navigator.share && navigator.canShare?.(payload)) {
+      await navigator.share(payload);
+      return 'Check your chosen app for delivery.';
+    }
+  } catch (error) {
+    if (error.name === 'AbortError') return 'Sharing canceled.';
+  }
+  download(book);
+  return 'File sharing unavailable. Attach the downloaded JSON file to a message or email.';
+}
+
+function fingerprint(data) {
+  return JSON.stringify(data, (_,value) =>
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? Object.fromEntries(Object.keys(value).sort().map(key=>[key,value[key]]))
+      : value);
+}
+
 function download(book) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([backup(book)], {type:'application/json'}));
-  link.download = book.name.replace(/[^\p{L}\p{N}_-]+/gu,'-') + '.json';
+  link.download = filename(book);
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href), 3000);
 }
@@ -44,15 +70,18 @@ export function manageBooks(modal, refresh) {
   const d = modal('books', [
     '<span class="eyebrow">ON THIS DEVICE</span><h2>Scorebooks</h2>',
     '<div class="book-tools"><label>Current scorebook<select id="library"></select></label>',
+    '<button class="primary" id="send">Send scorebook</button>',
+    '<span>Send a separate copy with all players and sessions. Later edits stay on this device.</span>',
+    '<span role="status" id="send-status"></span>',
     '<div class="book-actions"><button class="secondary" id="create">New book</button>',
-    '<button class="secondary" id="export">Export JSON</button></div>',
+    '<button class="secondary" id="export">Save backup</button></div>',
     '<details><summary>Copy backup text</summary><textarea readonly aria-label="Backup text"></textarea></details>',
     '<hr><strong>Import scorebook</strong>',
     '<span>Choose a Tile &amp; Tally backup or paste its contents. Each import creates a separate copy.</span>',
     '<input aria-label="Choose backup" type="file" accept=".json,application/json">',
     '<details id="paste"><summary>Paste JSON</summary><textarea aria-label="Paste JSON"></textarea>',
     '<button class="secondary" id="review">Review backup</button></details>',
-    '<form hidden><strong id="counts"></strong><label>Scorebook name<input name="title" maxlength="80" required></label>',
+    '<form hidden><strong id="counts"></strong><p id="duplicate" role="status"></p><label>Scorebook name<input name="title" maxlength="80" required></label>',
     '<button class="primary" type="submit"></button></form>',
     '<span role="alert" class="form-error"></span></div>'
   ].join(''));
@@ -73,6 +102,15 @@ export function manageBooks(modal, refresh) {
     refresh();
   }
   select.onchange=()=>open({books,active:Number(select.value)});
+  const button = find('#send');
+  button.onclick=async()=>{
+    const status=find('#send-status');
+    status.textContent='';
+    button.disabled=true;
+    try { status.textContent=await send(books[active]); }
+    catch { status.textContent='Could not download. Use Copy backup text instead.'; }
+    finally { button.disabled=false; }
+  };
   find('#export').onclick=()=>download(books[active]);
   const copy = find('textarea[readonly]');
   copy.value=backup(books[active]);
@@ -87,7 +125,12 @@ export function manageBooks(modal, refresh) {
     for(let i=2;taken(title.value);i++) title.value=base+' ('+i+')';
     const count=(n,label)=>n+' '+label+(n===1?'':'s');
     find('#counts').textContent=count(data.players.length,'player')+' · '+count(data.games.length,'session');
-    find('[type=submit]').textContent=importing?'Import & open':'Create & open';
+    const signature=importing && fingerprint(data);
+    const match=importing && books.find(book=>fingerprint(book.data)===signature);
+    find('#duplicate').textContent=match
+      ? '“'+match.name+'” already has these players and sessions. Import another copy?'
+      : '';
+    find('[type=submit]').textContent=match?'Import another copy':importing?'Import & open':'Create & open';
     form.hidden=false;
     title.focus();
     title.select();
