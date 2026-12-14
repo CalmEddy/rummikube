@@ -55,3 +55,19 @@ dialog form > .round-layout-toggle{display:flex;align-items:center;gap:8px;curso
     min-height: 40px;
   }
 }
+
+/* Keep the labels accessible and let the icons follow each button's text color. */
+:is(#share-game,#share-scorebook,#share-connect,#send,#account,#books,#copy-invite,#accept-invite,#resume-invite,#export,#mobile-export,#download-game,#mobile-import,.import-label,#confirm-game,#upload-local)::before{
+  content:"";display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;margin-right:.38em;
+  background:currentColor;-webkit-mask:var(--action-icon) center/contain no-repeat;mask:var(--action-icon) center/contain no-repeat
+}
+#share-game,#share-scorebook,#share-connect,#send,#account,#books,#accept-invite,#resume-invite{
+  --action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Ccircle cx='5' cy='12' r='3'/%3E%3Ccircle cx='18' cy='5' r='3'/%3E%3Ccircle cx='18' cy='19' r='3'/%3E%3Cpath d='M8 10.5 15 6.5M8 13.5 15 17.5'/%3E%3C/svg%3E")
+}
+#export,#mobile-export,#download-game,#mobile-import,.import-label,#confirm-game,#upload-local{
+  --action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5'/%3E%3C/svg%3E")
+}
+#mobile-import::before,.import-label::before,#confirm-game::before,#upload-local::before{transform:scaleY(-1)}
+#copy-invite{
+  --action-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Crect x='8' y='8' width='13' height='13' rx='2'/%3E%3Cpath d='M5 16H3V3h13v2'/%3E%3C/svg%3E")
+}

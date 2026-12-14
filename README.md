@@ -143,3 +143,7 @@ In Free, **Scorebooks → Send scorebook** opens the device share menu for a JSO
 Open a session and select **Share game**. Scan the QR with a phone camera and open the link, or use **Download game (JSON)**. To import a file, open **Scorebooks → Import game or scorebook**. Review the game, select the destination and tap **Import game**. A game ID can appear once per book. Player IDs retain local names, and new IDs create separate profiles even for matching names.
 
 The QR contains a compressed snapshot in the URL fragment, readable by anyone with the code. The receiving phone needs access to the published Free app. Links over 1,500 characters or games over 256 KiB before compression use file transfer. No live updates are exchanged.
+
+## Standings in both editions
+
+Overview and Statistics default to Rating. Total points divided by (completed games + 5) pulls small samples toward zero. Equal ratings favor more games, then alphabetical order. Unplayed profiles have no rating. Sorting by Average still compares unadjusted points per game.
