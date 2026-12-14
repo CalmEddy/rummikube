@@ -1,3 +1,4 @@
+import {addFeedback} from '../src/feedback.js';
 import {standings,ratingLabel} from '../src/standings.js';
 import {shareGame,receiveGame,checkGameLink} from './game-dialog.js';
 import {showHelp} from './help.js';
@@ -26,7 +27,7 @@ const icon=(type)=>({overview:'◫',sessions:'▦',players:'♧',stats:'▥'}[ty
 function render(){
  const finished=state.games.filter(g=>g.status==='finished');
  app.innerHTML=`<aside class="sidebar"><a class="brand" href="#" data-view="overview"><span class="brand-icon">t<span>•</span></span>tile & tally<span class="brand-dot">.</span></a><nav>${[['overview','Overview'],['sessions','Game sessions'],['players','Players'],['stats','Statistics']].map(([v,n])=>`<button class="nav-item ${view===v?'active':''}" data-view="${v}"><span>${icon(v)}</span>${n}${v==='sessions'?`<small>${state.games.length}</small>`:''}</button>`).join('')}</nav><div class="sidebar-bottom"><div class="mini-tiles"><i>1</i><i>2</i><i>3</i></div><span class="local-dot">●</span> Stored in this browser</div></aside><main><section class="book-strip"><div><span class="eyebrow">ON THIS DEVICE</span><strong>${esc(library.books[library.active].name)}</strong></div><button class="secondary" id="books">Scorebooks ▾</button></section><div class="page-title"><h1>${{overview:'Overview',sessions:'Games',players:'Players',stats:'Statistics'}[view]}</h1><div class="page-actions"><button type="button" class="secondary" id="get-help">Get help</button><button class="primary" id="new-game"><span>＋</span> New game</button></div></div>${view==='overview'?overview(finished):view==='sessions'?sessions():view==='players'?players():stats()}</main><dialog id="modal"></dialog><dialog id="help-dialog" aria-labelledby="help-title"></dialog>`;
- bind();document.querySelector('#books').onclick=()=>manageBooks(modal,()=>{
+ bind();addFeedback('Free');document.querySelector('#books').onclick=()=>manageBooks(modal,()=>{
    state=library.books[library.active].data;
    selected=null;
    view='overview';

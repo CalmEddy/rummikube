@@ -1,3 +1,4 @@
+import {addFeedback} from './feedback.js';
 import {standings,ratingLabel} from './standings.js';
 import {showHelp} from './help.js';
 import './fonts.css';
@@ -35,7 +36,7 @@ const icon=(type)=>({overview:'◫',sessions:'▦',players:'♧',stats:'▥'}[ty
 function render(){
  const finished=state.games.filter(g=>g.status==='finished');
  app.innerHTML=`<aside class="sidebar"><a class="brand" href="#" data-view="overview"><span class="brand-icon">t<span>•</span></span>tile & tally<span class="brand-dot">.</span></a><nav>${[['overview','Overview'],['sessions','Game sessions'],['players','Players'],['stats','Statistics']].map(([v,n])=>`<button class="nav-item ${view===v?'active':''}" data-view="${v}"><span>${icon(v)}</span>${n}${v==='sessions'?`<small>${state.games.length}</small>`:''}</button>`).join('')}</nav><div class="sidebar-bottom"><div class="mini-tiles"><i>1</i><i>2</i><i>3</i></div><span class="local-dot">●</span> ${cloud.book?'Shared scorebook':'Saved on this device'} <button class="export-link" id="export">Export backup</button><label class="export-link import-label">Import backup<input type="file" id="import" accept="application/json" hidden></label></div></aside><main>${cloudBar()}<div class="page-title"><h1>${{overview:'Overview',sessions:'Games',players:'Players',stats:'Statistics'}[view]}</h1><div class="page-actions"><button type="button" class="secondary" id="get-help">Get help</button><button class="primary" id="new-game"><span>＋</span> New game</button></div></div>${view==='overview'?overview(finished):view==='sessions'?sessions():view==='players'?players():stats()}<div class="mobile-backup"><span>● ${cloud.book?'Shared scorebook':'Saved on this device'}</span><button id="mobile-export">Export backup</button><button id="mobile-import">Import backup</button></div></main><dialog id="modal"></dialog><dialog id="help-dialog" aria-labelledby="help-title"></dialog>`;
- bind();bindCloud();
+ bind();bindCloud();addFeedback('Premium');
  const currentGame=view==='sessions'?state.games.find(g=>g.id===selected):null;
  setTurnPlayers(currentGame?turnGameKey(currentGame):null,currentGame?turnOrder(currentGame).map(id=>({id,name:name(id)})):[]);
  if(cloud.busy){app.querySelector('main').inert=true;app.querySelector('.sidebar').inert=true;}

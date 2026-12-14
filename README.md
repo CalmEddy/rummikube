@@ -147,3 +147,7 @@ The QR contains a compressed snapshot in the URL fragment, readable by anyone wi
 ## Standings in both editions
 
 Overview and Statistics default to Rating. Total points divided by (completed games + 5) pulls small samples toward zero. Equal ratings favor more games, then alphabetical order. Unplayed profiles have no rating. Sorting by Average still compares unadjusted points per game.
+
+## Google Forms feedback
+
+Run the contents of scripts/create-feedback.gs once in a new Google Apps Script project. Check that the published form allows anyone with the link to respond and that response summaries are private. Use the prefilled responder URL from the execution log as publicForm in src/feedback.js. Only use a public responder URL. For local testing set VITE_FEEDBACK_URL in the build environment. The footer displays the package version in both editions and hides the feedback button until configured. Opening the feedback dialog loads Google Forms and prefills the editable edition and version field.
