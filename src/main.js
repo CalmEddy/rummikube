@@ -1,4 +1,5 @@
 import {showHelp} from './help.js';
+import './fonts.css';
 import './style.css';
 import {sendPhoneCode,verifyPhoneCode} from './phone-auth.js';
 import QRCode from 'qrcode';

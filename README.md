@@ -125,3 +125,13 @@ Configure **Supabase → Authentication → Phone → Twilio Verify** with your 
 **New users:** choose **Sign in by text message**, enter a number with country code and check **Create a new account (new players only)**. Existing-account SMS login does not create accounts by default, avoiding accidental duplication of email accounts. Enter the six-digit text code to complete sign-in. QR invitations continue after authentication. Resending is limited in the UI to once per minute; Supabase and Twilio server limits remain authoritative.
 
 No new database migration is needed. Tests exercise Supabase requests through mocks, including account-preserving phone linking; real SMS delivery and provider configuration must be verified with your own phone. The app does not automatically send test messages or incur SMS charges during development.
+
+## Free edition
+
+Run `npm run dev:free` for local development. Run `npm run build:free` to produce the static app in `free/dist/` and a self-contained copy in `free/dist/Tile-and-Tally.html`. The Pages workflow runs `npm run build` to publish [Premium](https://calmeddy.github.io/rummikube/) and [Free](https://calmeddy.github.io/rummikube/free/) together. Use `npm run build:premium` for Premium alone.
+
+Open **Scorebooks** to create or switch books, export the current book as JSON, or copy its backup text. Choose a JSON file or paste the backup and tap **Review backup**. Check the counts, edit the proposed name and tap **Import & open**. Each import creates a new book. Player statistics are specific to the open book.
+
+This edition stores its library under `tile-tally-free-v1` in browser storage. On first use it can read an existing device-only backup on the same origin. It leaves the original data intact. Export each book before clearing storage, moving the HTML file or changing browsers. Local file storage varies across browsers, so use a stable HTTPS address for regular play.
+
+For the optional browser smoke test, serve the build with `python -m http.server 8421 --bind 127.0.0.1 --directory free/dist`. With Python Playwright installed, run `python free/check.py` in another terminal. Set CHROMIUM to a local Chromium executable if needed.

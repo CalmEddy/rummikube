@@ -1,1 +1,22 @@
-{"name":"rummikube-scorekeeper","version":"1.0.0","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vite build","preview":"vite preview --host 0.0.0.0","test":"node --test"},"devDependencies":{"vite":"^6.4.1"},"dependencies":{"@supabase/supabase-js":"^2.119.0","qrcode":"^1.5.4"}}
+{
+  "name": "rummikube-scorekeeper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "npm run build:premium && npm run build:free && node free/package-pages.js",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test",
+    "dev:free": "vite free --base ./",
+    "build:free": "vite build free --base ./ && node free/standalone.js",
+    "build:premium": "vite build"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.0",
+    "qrcode": "^1.5.4"
+  }
+}
