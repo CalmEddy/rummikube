@@ -2,7 +2,7 @@ import pkg from '../package.json' with {type:'json'};
 const {version}=pkg;
 
 // Only use the public responder URL from scripts/create-feedback.gs.
-const publicForm = '';
+const publicForm = 'https://docs.google.com/forms/d/e/1FAIpQLSfyhELxF-pWMunbmjNpoxqdw2rLWNQILqEne8iQuTD8oe7Nxw/viewform?usp=pp_url&entry.1643042050=APP_VERSION';
 const configuredLink = import.meta.env?.VITE_FEEDBACK_URL || publicForm;
 
 export function feedbackUrl(edition, link=configuredLink) {
